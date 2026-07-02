@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriLab - Tu Laboratorio de Nutrición Interactiva</title>
+    <!-- FontAwesome para iconos modernos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts para tipografía premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-lab: #f4f7f6;
+            --teal-dark: #0f4c43;
+            --teal-medium: #156f62;
+            --teal-light: #1ea491;
+            --mint: #3cd4a0;
+            --mint-light: #e6f9f3;
+            --orange: #ff7c43;
+            --yellow: #ffa600;
+            --dark-gray: #1e293b;
+            --light-gray: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-lab);
+            color: var(--dark-gray);
+            padding-bottom: 50px;
+        }
+
+        /* BARRA DE NAVEGACIÓN Y HERO */
+        header {
+            background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-medium) 100%);
+            color: white;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--mint);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -30%;
+            width: 160%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(60,212,160,0.15) 0%, transparent 60%);
+            z-index: 1;
+        }
+
+        header .header-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header h1 span {
+            color: var(--mint);
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+
+        /* TARJETAS CONTENEDORAS */
+        .card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--bg-lab);
+            padding-bottom: 1rem;
+        }
+
+        .card-icon {
+            background-color: var(--mint-light);
+            color: var(--teal-medium);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.6rem;
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+
+        .card h2 span {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--teal-light);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* SECCIÓN 1: LABORATORIO DEL PLATO */
+        .plate-builder {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .plate-builder {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Plato Virtual Visual */
+        .plate-visualization {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .plate-circle {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 12px solid #e2e8f0;
+            background-color: #fafbfc;
+            position: relative;
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.05), var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .plate-sector {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            transition: background-color 0.3s;
+            overflow-y: auto;
+        }
+
+        /* Sector Verduras (50%) */
+        .sector-veggies {
+            top: 0; left: 0; width: 50%; height: 100%;
+            border-right: 2px dashed #cbd5e1;
+            background-color: rgba(60, 212, 160, 0.05);
+        }
+        .sector-veggies.active { background-color: rgba(60, 212, 160, 0.2); }
+
+        /* Sector Proteínas (25%) */
+        .sector-protein {
+            top: 0; right: 0; width: 50%; height: 50%;
+            border-bottom: 2px dashed #cbd5e1;
+            background-color: rgba(255, 124, 67, 0.05);
+        }
+        .sector-protein.active { background-color: rgba(255, 124, 67, 0.15); }
+
+        /* Sector Carbohidratos (25%) */
+        .sector-carbs {
+            bottom: 0; right: 0; width: 50%; height: 50%;
+            background-color: rgba(255, 166, 0, 0.05);
+        }
+        .sector-carbs.active { background-color: rgba(255, 166, 0, 0.15); }
+
+        .sector-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+            pointer-events: none;
+            text-align: center;
+        }
+        .sector-veggies .sector-title { color: var(--teal-medium); }
+        .sector-protein .sector-title { color: var(--orange); }
+        .sector-carbs .sector-title { color: #d97706; }
+
+        /* Comida agregada en el plato (pills) */
+        .food-badge {
+            background-color: white;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 2px;
+            border: 1px solid var(--border-color);
+            animation: popIn 0.3s ease-out;
+        }
+
+        .food-badge i {
+            color: #ef4444;
+            cursor: pointer;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Despensa de Alimentos Seleccionables */
+        .pantry-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .pantry-category h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--light-gray);
+            margin-bottom: 0.8rem;
+        }
+
+        .pantry-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pantry-item {
+            background-color: var(--bg-lab);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .pantry-item:hover {
+            transform: translateY(-2px);
+            background-color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pantry-item.selected {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .veggie-item:hover { border-color: var(--mint); color: var(--teal-medium); }
+        .protein-item:hover { border-color: var(--orange); color: var(--orange); }
+        .carb-item:hover { border-color: var(--yellow); color: #b45309; }
+
+        #plate-feedback {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            background-color: var(--bg-lab);
+            border: 1px solid var(--border-color);
+        }
+
+        .success-feedback {
+            background-color: var(--mint-light) !important;
+            border-color: var(--mint) !important;
+            color: var(--teal-dark) !important;
+        }
+
+        /* SECCIÓN 2: MENÚ DEL DÍA Y TUTORIALES */
+        .menu-generator-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--teal-medium) 0%, var(--teal-dark) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(21, 111, 98, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            align-self: flex-start;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(21, 111, 98, 0.4);
+        }
+
+        /* Tarjetas de comida */
+        .meals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .meal-card {
+            background-color: var(--bg-lab);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .meal-badge {
+            background-color: var(--teal-dark);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 30px;
+            width: fit-content;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meal-card h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--teal-dark);
+        }
+
+        .meal-desc {
+            font-size: 0.95rem;
+            color: var(--light-gray);
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .btn-tutorial {
+            background-color: white;
+            border: 1px solid var(--teal-medium);
+            color: var(--teal-medium);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-tutorial:hover {
+            background-color: var(--teal-medium);
+            color: white;
+        }
+
+        /* MODAL DE TUTORIAL DE COCINA INTERACTIVO */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 76, 67, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: var(--bg-lab);
+            border: none;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-gray);
+            transition: background 0.2s;
+        }
+
+        .close-modal:hover { background-color: var(--border-color); color: var(--dark-gray); }
+
+        /* Contenido del Tutorial */
+        .tutorial-header {
+            margin-bottom: 1.5rem;
+        }
+        .tutorial-header h3 {
+            font-size: 1.6rem;
+            color: var(--teal-dark);
+            margin-top: 5px;
+        }
+
+        /* Checklist de ingredientes */
+        .ingredients-checklist {
+            background-color: var(--bg-lab);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+        .ingredients-checklist h5 {
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            color: var(--teal-dark);
+        }
+        .ingredient-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .ingredient-checkbox input {
+            width: 18px; height: 18px;
+            accent-color: var(--mint);
+        }
+        .ingredient-checkbox.checked {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        /* Pasos del tutorial interactivo */
+        .steps-container {
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Barra de progreso de cocina */
+        .progress-bar-container {
+            background-color: var(--bg-lab);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .progress-fill {
+            background-color: var(--mint);
+            width: 33%;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .step-slide {
+            display: none;
+        }
+        .step-slide.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .step-number {
+            color: var(--teal-light);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .step-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--dark-gray);
+        }
+
+        .step-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+
+        .btn-nav {
+            background-color: var(--bg-lab);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-nav:hover { background-color: var(--border-color); }
+        .btn-next { background-color: var(--mint); color: white; }
+        .btn-next:hover { background-color: #2fb98a; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* SECCIÓN 3: HIDRATÓMETRO */
+        .water-lab {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .water-bottle-container {
+            position: relative;
+            width: 140px;
+            height: 250px;
+            border: 6px solid var(--teal-dark);
+            border-radius: 20px 20px 30px 30px;
+            overflow: hidden;
+            background-color: #fafbfc;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Tapa botella */
+        .water-bottle-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 50px; height: 15px;
+            background-color: var(--teal-dark);
+            border-radius: 5px;
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            height: 0%; /* Dynamic */
+            background-color: #38bdf8;
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .water-text {
+            color: var(--teal-dark);
+            font-weight: 800;
+            font-size: 1.2rem;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        .water-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-water {
+            background-color: #38bdf8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(56, 189, 248, 0.2);
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-water:hover { transform: translateY(-2px); background-color: #0ea5e9; }
+
+        /* SECCIÓN 4: LABORATORIO DE CAMBIOS */
+        .swap-simulator {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .swap-simulator { grid-template-columns: 1fr; }
+            .swap-arrow { transform: rotate(90deg); margin: 10px auto; }
+        }
+
+        .swap-panel {
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-unhealthy {
+            background-color: #fff1f2;
+            border-color: #fecdd3;
+        }
+
+        .panel-healthy {
+            background-color: var(--mint-light);
+            border-color: #a7f3d0;
+        }
+
+        .swap-select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            font-weight: 600;
+            color: var(--dark-gray);
+            cursor: pointer;
+        }
+
+        .swap-arrow {
+            font-size: 2rem;
+            color: var(--teal-medium);
+            text-align: center;
+        }
+
+        .swap-food-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+        .panel-unhealthy .swap-food-title { color: #be123c; }
+        .panel-healthy .swap-food-title { color: var(--teal-dark); }
+
+        .swap-badge {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .panel-unhealthy .swap-badge { background-color: #ffe4e6; color: #9f1239; }
+        .panel-healthy .swap-badge { background-color: #d1fae5; color: #065f46; }
+
+        .swap-benefit {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: var(--light-gray);
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>🧪 Nutri<span>Lab</span></h1>
+            <p>El laboratorio interactivo para construir y disfrutar una alimentación inteligente</p>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. LABORATORIO DEL PLATO (BUILDER) -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fa-solid fa-flask"></i></div>
+                <div>
+                    <span>Laboratorio Virtual</span>
+                    <h2>El Reto del Plato Balanceado</h2>
+                </div>
+            </div>
+            
+            <p style="margin-bottom: 2rem; color: var(--light-gray);">Haz clic en los ingredientes de la despensa para colocarlos en la sección correspondiente de tu plato de laboratorio. ¡Logra equilibrar los tres elementos esenciales!</p>
+
+            <div class="plate-builder">
+                <!-- Plato interactivo visual -->
+                <div class="plate-visualization">
+                    <div class="plate-circle">
+                        <!-- Sector Verduras (50%) -->
+                        <div id="plate-veggies" class="plate-sector sector-veggies">
+                            <span class="sector-title">Verduras (50%)</span>
+                        </div>
+                        <!-- Sector Proteína (25%) -->
+                        <div id="plate-protein" class="plate-sector sector-protein">
+                            <span class="sector-title">Proteínas (25%)</span>
+                        </div>
+                        <!-- Sector Carbohidratos (25%) -->
+                        <div id="plate-carbs" class="plate-sector sector-carbs">
+                            <span class="sector-title">Carbohidratos (25%)</span>
+                        </div>
+                    </div>
+                    <div id="plate-feedback">El plato está vacío. Añade ingredientes de la despensa.</div>
+                </div>
+
+                <!-- Despensa para elegir -->
+                <div class="pantry-section">
+                    <div class="pantry-category">
+                        <h4>🥦 Despensa de Verduras y Frutas</h4>
+                        <div class="pantry-grid">
+                            <button class="pantry-item veggie-item" onclick="addToPlate('Espinaca', 'veggies', this)">🌱 Espinaca</button>
+                            <button class="pantry-item veggie-item" onclick="addToPlate('Brócoli', 'veggies', this)">🥦 Brócoli</button>
+                            <button class="pantry-item veggie-item" onclick="addToPlate('Zanahoria', 'veggies', this)">🥕 Zanahoria</button>
+                            <button class="pantry-item veggie-item" onclick="addToPlate('Aguacate', 'veggies', this)">🥑 Aguacate</button>
+                        </div>
+                    </div>
+
+                    <div class="pantry-category">
+                        <h4>🍗 Despensa de Proteínas</h4>
+                        <div class="pantry-grid">
+                            <button class="pantry-item protein-item" onclick="addToPlate('Pollo', 'protein', this)">🍗 Pechuga de Pollo</button>
+                            <button class="pantry-item protein-item" onclick="addToPlate('Pescado', 'protein', this)">🐟 Pescado Asado</button>
+                            <button class="pantry-item protein-item" onclick="addToPlate('Lentejas', 'protein', this)">🫘 Lentejas</button>
+                            <button class="pantry-item protein-item" onclick="addToPlate('Huevos', 'protein', this)">🥚 Huevos</button>
+                        </div>
+                    </div>
+
+                    <div class="pantry-category">
+                        <h4>🌾 Despensa de Carbohidratos</h4>
+                        <div class="pantry-grid">
+                            <button class="pantry-item carb-item" onclick="addToPlate('Arroz Integral', 'carbs', this)">🌾 Arroz Integral</button>
+                            <button class="pantry-item carb-item" onclick="addToPlate('Quinoa', 'carbs', this)">🍲 Quinoa</button>
+                            <button class="pantry-item carb-item" onclick="addToPlate('Batata', 'carbs', this)">🍠 Batata/Camote</button>
+                            <button class="pantry-item carb-item" onclick="addToPlate('Avena', 'carbs', this)">🥣 Avena</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-tutorial" style="align-self: flex-start; margin-top: 10px;" onclick="resetPlate()"><i class="fa-solid fa-rotate-left"></i> Limpiar plato</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. GENERADOR DE MENÚ Y TUTORIALES PASO A PASO -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fa-solid fa-kitchen-set"></i></div>
+                <div>
+                    <span>Generador & Asistente</span>
+                    <h2>Menú del Día y Laboratorio de Cocina</h2>
+                </div>
+            </div>
+            
+            <p style="margin-bottom: 1.5rem; color: var(--light-gray);">Genera un menú inteligente para hoy. Cada comida tiene una receta y un **tutorial de cocina paso a paso interactivo** con casillas para tus ingredientes.</p>
+            
+            <div class="menu-generator-container">
+                <button class="btn-action" onclick="generatePremiumMenu()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generar Nuevo Menú Balanceado</button>
+                
+                <div id="meals-section" class="meals-grid" style="display: none;">
+                    <!-- Desayuno -->
+                    <div class="meal-card">
+                        <span class="meal-badge">Desayuno</span>
+                        <h4 id="breakfast-title">Avena con Chía</h4>
+                        <p id="breakfast-desc" class="meal-desc">Perfecto para empezar con fibra, carbohidratos de absorción lenta y grasas saludables.</p>
+                        <button class="btn-tutorial" onclick="openTutorial('breakfast')"><i class="fa-solid fa-list-check"></i> Ver Receta y Tutorial</button>
+                    </div>
+                    <!-- Almuerzo -->
+                    <div class="meal-card">
+                        <span class="meal-badge">Almuerzo</span>
+                        <h4 id="lunch-title">Bowl de Quinoa y Pollo</h4>
+                        <p id="lunch-desc" class="meal-desc">Una combinación deliciosa de proteína magra, granos ancestrales y vegetales frescos.</p>
+                        <button class="btn-tutorial" onclick="openTutorial('lunch')"><i class="fa-solid fa-list-check"></i> Ver Receta y Tutorial</button>
+                    </div>
+                    <!-- Cena -->
+                    <div class="meal-card">
+                        <span class="meal-badge">Cena</span>
+                        <h4 id="dinner-title">Tacos de Lechuga</h4>
+                        <p id="dinner-desc" class="meal-desc">Ligera, baja en carbohidratos simples y excelente para favorecer el descanso.</p>
+                        <button class="btn-tutorial" onclick="openTutorial('dinner')"><i class="fa-solid fa-list-check"></i> Ver Receta y Tutorial</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. EL HIDRATÓMETRO INTERACTIVO -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fa-solid fa-droplet"></i></div>
+                <div>
+                    <span>Control de Fluídos</span>
+                    <h2>El Hidratómetro Virtual</h2>
+                </div>
+            </div>
+            <p style="margin-bottom: 2rem; color: var(--light-gray);">Llevar agua a tus células es vital para tu metabolismo. Añade vasos de agua para llenar la botella diaria (Objetivo: 2 Litros).</p>
+
+            <div class="water-lab">
+                <div class="water-bottle-container">
+                    <div id="water-fill" class="water-fill"></div>
+                    <div id="water-text" class="water-text">0 ml</div>
+                </div>
+                <div class="water-controls">
+                    <button class="btn-water" onclick="addWater(250)"><i class="fa-solid fa-glass-water"></i> Añadir 1 Vaso (250 ml)</button>
+                    <button class="btn-water" style="background-color: #0284c7;" onclick="addWater(500)"><i class="fa-solid fa-bottle-water"></i> Añadir Botella (500 ml)</button>
+                    <button class="btn-tutorial" onclick="resetWater()"><i class="fa-solid fa-rotate-left"></i> Reiniciar Día</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. LABORATORIO DE CAMBIOS (NUTRI-SWAPS) -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fa-solid fa-shuffle"></i></div>
+                <div>
+                    <span>Sustituciones Inteligentes</span>
+                    <h2>Laboratorio de Intercambios Sabor-Salud</h2>
+                </div>
+            </div>
+            <p style="margin-bottom: 2rem; color: var(--light-gray);">¿Qué antojo tienes? Selecciona un alimento poco saludable y descubre su equivalente inteligente para complacer a tu paladar sin perjudicar a tu cuerpo.</p>
+
+            <div class="swap-simulator">
+                <!-- Panel Inseguro -->
+                <div class="swap-panel panel-unhealthy">
+                    <span class="swap-badge">Antojo Común</span>
+                    <select id="swap-selector" class="swap-select" style="margin-top: 1rem;" onchange="updateSwap()">
+                        <option value="soda">Gaseosas / Refrescos dulces</option>
+                        <option value="chips">Patatas Fritas en bolsa</option>
+                        <option value="chocolate">Barra de chocolate comercial</option>
+                        <option value="pan">Pan blanco / Bollería</option>
+                    </select>
+                    <div id="unhealthy-title" class="swap-food-title">Gaseosas Dulces</div>
+                    <p id="unhealthy-desc" class="swap-benefit" style="color: #9f1239;">Cargadas de azúcares refinados, colorantes artificiales y causantes de fuertes picos de insulina.</p>
+                </div>
+
+                <!-- Flecha -->
+                <div class="swap-arrow">
+                    <i class="fa-solid fa-circle-arrow-right"></i>
+                </div>
+
+                <!-- Panel Saludable -->
+                <div class="swap-panel panel-healthy">
+                    <span class="swap-badge">Sustituto NutriLab</span>
+                    <div id="healthy-title" class="swap-food-title" style="margin-top: 1.5rem;">Agua Infusionada de Frutas</div>
+                    <div id="healthy-benefit" class="swap-benefit">Agua mineral con rodajas de fresas, menta y gas natural. ¡Te da la efervescencia y sabor sin una gota de azúcar dañina!</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- VENTANA MODAL (TUTORIALES) -->
+    <div id="tutorial-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="tutorial-header">
+                <span id="modal-meal-type" class="meal-badge">Desayuno</span>
+                <h3 id="modal-meal-title">Nombre de la Receta</h3>
+            </div>
+
+            <!-- Checklist de ingredientes -->
+            <div class="ingredients-checklist">
+                <h5>🛒 Paso 1: Reúne tus ingredientes</h5>
+                <p style="font-size: 0.85rem; color: var(--light-gray); margin-bottom: 10px;">(Toca las casillas para marcar lo que tienes listo)</p>
+                <div id="ingredients-list">
+                    <!-- Ingredientes inyectados dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Pasos Paso a Paso -->
+            <div class="steps-container">
+                <h5>🍳 Paso 2: Laboratorio de Cocina</h5>
+                <div class="progress-bar-container">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                
+                <div id="steps-slides">
+                    <!-- Pasos inyectados dinámicamente -->
+                </div>
+
+                <div class="step-nav">
+                    <button class="btn-nav" id="btn-prev" onclick="changeStep(-1)">Anterior</button>
+                    <button class="btn-nav btn-next" id="btn-next" onclick="changeStep(1)">Entendido / Siguiente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== 1. LÓGICA DEL PLATO VIRTUAL ==================== */
+        const plateState = {
+            veggies: [],
+            protein: [],
+            carbs: []
+        };
+
+        const totalItemsNeeded = 3; // Al menos 1 de cada uno
+
+        function addToPlate(foodName, category, element) {
+            // Añadir al estado
+            if (!plateState[category].includes(foodName)) {
+                plateState[category].push(foodName);
+                element.classList.add('selected');
+
+                // Crear visual pill
+                const sector = document.getElementById(`plate-${category}`);
+                sector.classList.add('active');
+                
+                const pill = document.createElement('div');
+                pill.className = 'food-badge';
+                pill.id = `pill-${foodName.replace(/\s+/g, '')}`;
+                pill.innerHTML = `${foodName} <i class="fa-solid fa-circle-xmark" onclick="event.stopPropagation(); removeFromPlate('${foodName}', '${category}', '${pill.id}')"></i>`;
+                sector.appendChild(pill);
+
+                updatePlateFeedback();
+            }
+        }
+
+        function removeFromPlate(foodName, category, pillId) {
+            // Eliminar del estado
+            plateState[category] = plateState[category].filter(item => item !== foodName);
+            
+            // Eliminar elemento visual
+            const pill = document.getElementById(pillId);
+            if (pill) pill.remove();
+
+            // Desmarcar en pantry
+            const pantryButtons = document.querySelectorAll('.pantry-item');
+            pantryButtons.forEach(btn => {
+                if (btn.innerText.includes(foodName)) {
+                    btn.classList.remove('selected');
+                }
+            });
+
+            if (plateState[category].length === 0) {
+                document.getElementById(`plate-${category}`).classList.remove('active');
+            }
+
+            updatePlateFeedback();
+        }
+
+        function resetPlate() {
+            Object.keys(plateState).forEach(cat => {
+                plateState[cat] = [];
+                document.getElementById(`plate-${cat}`).classList.remove('active');
+                // Mantener solo el título en los sectores
+                const title = document.querySelector(`#plate-${cat} .sector-title`);
+                document.getElementById(`plate-${cat}`).innerHTML = '';
+                document.getElementById(`plate-${cat}`).appendChild(title);
+            });
+
+            document.querySelectorAll('.pantry-item').forEach(btn => btn.classList.remove('selected'));
+            updatePlateFeedback();
+        }
+
+        function updatePlateFeedback() {
+            const feedback = document.getElementById('plate-feedback');
+            const hasVeggies = plateState.veggies.length > 0;
+            const hasProtein = plateState.protein.length > 0;
+            const hasCarbs = plateState.carbs.length > 0;
+
+            if (hasVeggies && hasProtein && hasCarbs) {
+                feedback.innerHTML = "🎉 ¡Excelente! Has formulado un plato perfectamente balanceado para nutrir tu día.";
+                feedback.className = "success-feedback";
+            } else {
+                feedback.className = "";
+                let missing = [];
+                if (!hasVeggies) missing.push("Verduras");
+                if (!hasProtein) missing.push("Proteínas");
+                if (!hasCarbs) missing.push("Carbohidratos");
+                feedback.innerHTML = `Falta agregar elementos de: <strong style="color: var(--teal-medium);">${missing.join(', ')}</strong>.`;
+            }
+        }
+
+
+        /* ==================== 2. LÓGICA DE MENÚS Y RECETAS INTERACTIVAS ==================== */
+        const recipeDb = {
+            breakfast: {
+                title: "Avena Energética con Chía",
+                desc: "Un súper tazón de avena hidratada ideal para nutrir el cerebro y dar energía estable por horas.",
+                ingredients: ["1/2 taza de hojuelas de avena", "1 cucharada de semillas de chía", "1 taza de leche de almendras o agua", "1 plátano en rodajas", "Canela al gusto"],
+                steps: [
+                    "Mezcla la avena y las semillas de chía en un tazón de vidrio.",
+                    "Vierte la leche de almendras (o agua) hasta cubrir por completo y mezcla bien.",
+                    "Lleva la mezcla al refrigerador por lo menos durante 2 horas (o prepáralo la noche anterior). ¡La chía y la avena absorberán la humedad para crear un pudín cremoso!",
+                    "Antes de comer, añade las rodajas de plátano por encima y espolvorea canela al gusto para regular el azúcar en sangre."
+                ]
+            },
+            lunch: {
+                title: "Super-Bowl de Pollo y Quinoa",
+                desc: "Plato ideal para recargar proteínas limpias y carbohidratos de asimilación lenta de manera espectacular.",
+                ingredients: ["150g de pechuga de pollo cortada en cubos", "1/2 taza de quinoa lavada", "1 taza de arbolitos de brócoli", "1 zanahoria cortada en tiras", "1 cucharada de aceite de oliva"],
+                steps: [
+                    "Pon a hervir 1 taza de agua. Agrega la quinoa y cocina a fuego lento durante 12-15 minutos hasta que esté tierna y esponjosa.",
+                    "En una sartén con media cucharada de aceite de oliva, saltea los cubos de pollo sazonados con una pizca de sal, ajo en polvo y pimienta.",
+                    "Cocina el brócoli y las zanahorias al vapor o saltéalos rápidamente en la misma sartén del pollo para absorber el sabor.",
+                    "En un plato hondo o tazón amplio, coloca una base de quinoa, añade los vegetales asados al lado y termina con los cubos de pollo caliente por encima."
+                ]
+            },
+            dinner: {
+                title: "Fajitas Saludables en Hojas de Lechuga",
+                desc: "Una cena súper ligera, crujiente y fácil de digerir para que puedas tener un descanso reparador.",
+                ingredients: ["150g de carne de pavo molida o pechuga picada", "1/2 pimiento rojo en tiras", "1/2 cebolla picada", "4 hojas grandes de lechuga romana limpia", "Orégano y comino"],
+                steps: [
+                    "En una sartén caliente con unas gotitas de aceite, sofríe la cebolla y los pimientos hasta que se ablanden.",
+                    "Agrega la carne picada de pavo a la sartén. Condimenta con una pizca de sal, orégano y comino para realzar el aroma.",
+                    "Lava con cuidado las hojas grandes de lechuga romana y sécalas con papel absorbente para que sirvan como tus 'tacos' saludables.",
+                    "Coloca una porción de las fajitas templadas dentro de cada hoja de lechuga. ¡Disfrútalo doblándolo como un taco crujiente!"
+                ]
+            }
+        };
+
+        let currentActiveMealData = {};
+        let currentStepIndex = 0;
+
+        function generatePremiumMenu() {
+            // En una app real, esto podría seleccionar recetas de forma aleatoria de una base de datos más grande
+            // Para el demo interactivo mostramos las recetas preestablecidas con efectos
+            document.getElementById('meals-section').style.display = 'grid';
+            
+            // Inyectar datos iniciales en la vista previa
+            document.getElementById('breakfast-title').innerText = recipeDb.breakfast.title;
+            document.getElementById('lunch-title').innerText = recipeDb.lunch.title;
+            document.getElementById('dinner-title').innerText = recipeDb.dinner.title;
+            
+            // Scroll suave hacia los menús
+            document.getElementById('meals-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openTutorial(mealKey) {
+            currentActiveMealData = recipeDb[mealKey];
+            currentStepIndex = 0;
+
+            // Rellenar cabecera
+            document.getElementById('modal-meal-type').innerText = mealKey === 'breakfast' ? 'Desayuno' : mealKey === 'lunch' ? 'Almuerzo' : 'Cena';
+            document.getElementById('modal-meal-title').innerText = currentActiveMealData.title;
+
+            // Rellenar ingredientes
+            const ingContainer = document.getElementById('ingredients-list');
+            ingContainer.innerHTML = '';
+            currentActiveMealData.ingredients.forEach((ing, index) => {
+                const label = document.createElement('label');
+                label.className = 'ingredient-checkbox';
+                label.innerHTML = `
+                    <input type="checkbox" onchange="toggleIngredient(this)">
+                    <span>${ing}</span>
+                `;
+                ingContainer.appendChild(label);
+            });
+
+            // Rellenar Pasos
+            const stepsContainer = document.getElementById('steps-slides');
+            stepsContainer.innerHTML = '';
+            currentActiveMealData.steps.forEach((step, index) => {
+                const slide = document.createElement('div');
+                slide.className = `step-slide ${index === 0 ? 'active' : ''}`;
+                slide.innerHTML = `
+                    <div class="step-number">Paso ${index + 1} de ${currentActiveMealData.steps.length}</div>
+                    <div class="step-text">${step}</div>
+                `;
+                stepsContainer.appendChild(slide);
+            });
+
+            updateStepUI();
+            
+            // Mostrar Modal
+            document.getElementById('tutorial-modal').style.display = 'flex';
+        }
+
+        function toggleIngredient(checkbox) {
+            if(checkbox.checked) {
+                checkbox.parentElement.classList.add('checked');
+            } else {
+                checkbox.parentElement.classList.remove('checked');
+            }
+        }
+
+        function updateStepUI() {
+            const totalSteps = currentActiveMealData.steps.length;
+            const progressPct = ((currentStepIndex + 1) / totalSteps) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPct}%`;
+
+            // Ocultar todos los slides de pasos
+            const slides = document.querySelectorAll('.step-slide');
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active');
+                if(idx === currentStepIndex) slide.classList.add('active');
+            });
+
+            // Control de botones de navegación
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+
+            if(currentStepIndex === 0) {
+                btnPrev.style.visibility = 'hidden';
+            } else {
+                btnPrev.style.visibility = 'visible';
+            }
+
+            if(currentStepIndex === totalSteps - 1) {
+                btnNext.innerText = '¡Comida Lista! 🎉';
+            } else {
+                btnNext.innerText = 'Entendido / Siguiente';
+            }
+        }
+
+        function changeStep(direction) {
+            const totalSteps = currentActiveMealData.steps.length;
+            currentStepIndex += direction;
+
+            if (currentStepIndex >= totalSteps) {
+                // Tutorial completado
+                closeModal();
+                alert(`¡Espectacular! Has completado la preparación de: ${currentActiveMealData.title}. ¡Buen provecho saludable!`);
+                return;
+            }
+
+            if (currentStepIndex < 0) currentStepIndex = 0;
+
+            updateStepUI();
+        }
+
+        function closeModal() {
+            document.getElementById('tutorial-modal').style.display = 'none';
+        }
+
+
+        /* ==================== 3. LÓGICA DEL HIDRATÓMETRO ==================== */
+        let currentWaterAmount = 0;
+        const targetWaterAmount = 2000;
+
+        function addWater(amount) {
+            currentWaterAmount += amount;
+            if(currentWaterAmount > targetWaterAmount) {
+                currentWaterAmount = targetWaterAmount;
+            }
+            updateWaterUI();
+        }
+
+        function resetWater() {
+            currentWaterAmount = 0;
+            updateWaterUI();
+        }
+
+        function updateWaterUI() {
+            const fillPct = (currentWaterAmount / targetWaterAmount) * 100;
+            document.getElementById('water-fill').style.height = `${fillPct}%`;
+            document.getElementById('water-text').innerText = `${currentWaterAmount} ml`;
+            
+            // Cambiar color del texto si el agua está muy alta para que resalte
+            if(fillPct > 45) {
+                document.getElementById('water-text').style.color = "white";
+            } else {
+                document.getElementById('water-text').style.color = "var(--teal-dark)";
+            }
+
+            if(currentWaterAmount >= targetWaterAmount) {
+                setTimeout(() => {
+                    alert("💧 ¡Objetivo de Hidratación Cumplido! Tus órganos y cerebro te lo agradecen hoy.");
+                }, 400);
+            }
+        }
+
+
+        /* ==================== 4. LÓGICA DEL LABORATORIO DE CAMBIOS ==================== */
+        const swapData = {
+            soda: {
+                unhealthyTitle: "Gaseosas Dulces",
+                unhealthyDesc: "Cargadas de azúcares refinados, colorantes artificiales y causantes de fuertes picos de insulina.",
+                healthyTitle: "Agua de Frutas Gasificada",
+                healthyDesc: "Agua mineral fría con rodajas de fresas, hojas de menta y gas natural. Satisface el antojo burbujeante de forma 100% natural."
+            },
+            chips: {
+                unhealthyTitle: "Patatas Fritas Industriales",
+                unhealthyDesc: "Elevados niveles de sodio refinado, aceites vegetales recalentados de pésima calidad y grasas trans saturadas.",
+                healthyTitle: "Chips de Kale u Hojas Horneadas",
+                healthyDesc: "Hojas de kale o rodajas ultrafinas de calabacín horneadas con una pizca de sal marina y pimentón. ¡Crujientes e increíblemente nutritivas!"
+            },
+            chocolate: {
+                unhealthyTitle: "Chocolates Comerciales",
+                unhealthyDesc: "Tienen muy poco cacao real y están repletos de grasa vegetal hidrogenada y azúcar añadida blanca.",
+                healthyTitle: "Chocolate Negro (70% o más)",
+                healthyDesc: "1 o 2 onzas de cacao de alta pureza. Repleto de antioxidantes protectores del corazón que además estimulan tu bienestar mental."
+            },
+            pan: {
+                unhealthyTitle: "Pan Blanco de Molde",
+                unhealthyDesc: "Harina de trigo súper refinada sin fibra que eleva el azúcar en sangre al instante igual que si fuera caramelo líquido.",
+                healthyTitle: "Pan de Masa Madre Integral",
+                healthyDesc: "Elaborado con fermentación lenta tradicional. Aporta carbohidratos complejos, es mucho más digerible y alimenta tu flora intestinal sana."
+            }
+        };
+
+        function updateSwap() {
+            const selectedValue = document.getElementById('swap-selector').value;
+            const currentSwap = swapData[selectedValue];
+
+            // Animaciones suaves al cambiar
+            const unhealthyPanel = document.querySelector('.panel-unhealthy');
+            const healthyPanel = document.querySelector('.panel-healthy');
+            
+            unhealthyPanel.style.opacity = 0.5;
+            healthyPanel.style.opacity = 0.5;
+
+            setTimeout(() => {
+                document.getElementById('unhealthy-title').innerText = currentSwap.unhealthyTitle;
+                document.getElementById('unhealthy-desc').innerText = currentSwap.unhealthyDesc;
+
+                document.getElementById('healthy-title').innerText = currentSwap.healthyTitle;
+                document.getElementById('healthy-benefit').innerText = currentSwap.healthyDesc;
+                
+                unhealthyPanel.style.opacity = 1;
+                healthyPanel.style.opacity = 1;
+            }, 150);
+        }
+    </script>
+</body>
+</html>
